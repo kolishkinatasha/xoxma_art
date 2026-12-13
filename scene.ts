@@ -366,9 +366,10 @@ export function mount(el: HTMLDivElement) {
   const fill = new T.PointLight(0xe2e8d6, 12);
   fill.position.set(-3, 4, 4);
   scene.add(fill);
+  const minZoom = -1;
   let angle = -0.22,
-    zoom = 0,
-    current = 0;
+    zoom = minZoom,
+    current = minZoom;
   let orbit = angle;
   function resize() {
     camera.aspect = innerWidth / innerHeight;
@@ -425,7 +426,7 @@ export function mount(el: HTMLDivElement) {
     moved = fingers.size > 1;
     pinch = 0;
   };
-  const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+  const clamp = (n: number) => Math.max(minZoom, Math.min(1, n));
   view.onpointermove = (e) => {
     if (!fingers.has(e.pointerId)) {
       const h = hit(e),
@@ -506,7 +507,7 @@ export function mount(el: HTMLDivElement) {
   }
   function reset() {
     focus();
-    zoom = 0;
+    zoom = minZoom;
     angle -= 0.22;
     rods[0].rotation.z = 0.76;
     rods[1].rotation.z = -0.76;

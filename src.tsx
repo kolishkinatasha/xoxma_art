@@ -14,7 +14,6 @@ function App() {
   return (
     <>
       <div ref={host} />
-      <img src="/xm1.png" alt="Хохма" />
       <button
         className="full"
         aria-label="Полный экран"
