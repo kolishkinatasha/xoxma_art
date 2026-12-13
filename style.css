@@ -1,6 +1,6 @@
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 49% 47%, #342b32, #0c0b0e 66%);
+  background: radial-gradient(ellipse at 49% 47%, #100f0b, #010101 55%);
   overflow: hidden;
 }
 canvas {
@@ -8,13 +8,27 @@ canvas {
   touch-action: none;
   cursor: grab;
 }
-body:after {
+#root::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 44%,
+    #05040038 79%,
+    #0009
+  );
+}
+body:after {
+  content: "";
+  position: fixed;
+  inset: -64px;
+  pointer-events: none;
   background: var(--grain);
-  opacity: 0.065;
+  background-size: 220px 220px;
+  opacity: 0.056;
+  mask-image: radial-gradient(ellipse, black 42%, #0008 90%);
 }
 img {
   position: fixed;
@@ -106,4 +120,44 @@ svg {
   .full {
     display: none;
   }
+}
+.clip {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  border: 0;
+  background: #080808;
+  z-index: 2;
+}
+.effects {
+  position: fixed;
+  top: 4vh;
+  right: calc(3vw + 46px);
+}
+footer {
+  transition: opacity 0.45s;
+}
+.idle ~ footer:not(:focus-visible):not(:has(:focus-visible)) {
+  opacity: 0;
+}
+.idle ~ footer button {
+  pointer-events: none;
+}
+.plan {
+  border: 0;
+  background: transparent;
+  padding: 12px;
+  overflow: hidden;
+}
+.plan::backdrop {
+  background: #050403ce;
+  backdrop-filter: blur(5px);
+}
+.plan canvas {
+  width: min(81vw, 95vh, 800px);
+  transform: rotate(-1deg);
+  cursor: zoom-out;
+  filter: sepia(0.13) brightness(0.85);
+}
+.plan button {
+  margin: 18px auto 0;
 }
