@@ -281,7 +281,7 @@ export function mount(el: HTMLDivElement) {
   function resize() {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
+    renderer.setSize(innerWidth, innerHeight, false);
   }
   resize();
   window.addEventListener("resize", resize);

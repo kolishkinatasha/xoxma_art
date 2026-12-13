@@ -1,7 +1,20 @@
+html,
+body {
+  height: 100%;
+}
+html {
+  background: #010101;
+}
 body {
   margin: 0;
   background: radial-gradient(ellipse at 49% 47%, #100f0b, #010101 55%);
   overflow: hidden;
+}
+#root > div > canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 canvas {
   display: block;
