@@ -9,7 +9,7 @@ import { lace } from "./lace";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
-  display,
+  screenMaterial,
   power,
   signal,
   draw,
@@ -147,13 +147,7 @@ export function mount(el: HTMLDivElement) {
   }
   const gasket = mesh(geo, black, -0.26, Y, 1.155);
   gasket.scale.set(1.049, 1.06, 0.6);
-  const screen = mesh(
-    geo,
-    new T.MeshBasicMaterial({ map: display }),
-    -0.26,
-    Y,
-    1.185,
-  );
+  const screen = mesh(geo, screenMaterial(), -0.26, Y, 1.185);
   screen.castShadow = false;
   group.add(gasket, screen);
   const dialX = 1.46;
@@ -498,7 +492,8 @@ export function mount(el: HTMLDivElement) {
       pinch = d;
       return;
     }
-    if (Math.abs(e.clientX - start) > 4) moved = true;
+    const threshold = e.pointerType === "touch" ? 10 : 4;
+    if (Math.abs(e.clientX - start) > threshold) moved = true;
     if (moved) {
       angle += (e.clientX - prev) * 0.009;
       view.style.cursor = "grabbing";

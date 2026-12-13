@@ -54,6 +54,24 @@ let page = 0,
 export const controls = ["ШУМ", "ЯРКОСТЬ", "КОНТРАСТ", "КАНАЛЫ"];
 const channels = ["ШУМ", "О ГРУППЕ", "КЛИП", "ПЛЕЕР"];
 const levels = [1, 1, 1, 0];
+
+// Apply the controls in display space, independently of Canvas 2D filter support.
+const pictureSettings = new T.Vector2(1, 1);
+export function screenMaterial() {
+  const material = new T.MeshBasicMaterial({ map: display });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.pictureSettings = { value: pictureSettings };
+    shader.fragmentShader =
+      "uniform vec2 pictureSettings;\n" +
+      shader.fragmentShader.replace(
+        "#include <colorspace_fragment>",
+        `#include <colorspace_fragment>
+       vec3 lit = gl_FragColor.rgb * pictureSettings.x;
+       gl_FragColor.rgb = clamp((lit - 0.5) * pictureSettings.y + 0.5, 0.0, 1.0);`,
+      );
+  };
+  return material;
+}
 let changed = -5000,
   flash = -5000,
   message = "";
@@ -572,16 +590,6 @@ export function draw(now: number, compact = false) {
   glass.addColorStop(1, "#cee9cc00");
   c.fillStyle = glass;
   c.fillRect(0, 0, 960, 720);
-  if (levels[1] !== 1 || levels[2] !== 1) {
-    c.filter =
-      "brightness(" +
-      [0.69, 1, 1.24][levels[1]] +
-      ") contrast(" +
-      [0.74, 1, 1.42][levels[2]] +
-      ")";
-    c.drawImage(canvas, 0, 0);
-    c.filter = "none";
-  }
   if (message && now - changed < 1400) {
     if (message.startsWith("СИГНАЛ")) rect(137, 66, 346, 62, "#060905ad");
     c.shadowColor = "black";
@@ -589,6 +597,9 @@ export function draw(now: number, compact = false) {
     label(message, 310, 110, 36, "#daffcd");
     c.shadowBlur = 0;
   }
+  if (powered)
+    pictureSettings.set([0.69, 1, 1.24][levels[1]], [0.74, 1, 1.42][levels[2]]);
+  else pictureSettings.set(1, 1);
   beam(c, now);
   display.needsUpdate = true;
 }
