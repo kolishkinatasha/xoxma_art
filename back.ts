@@ -134,12 +134,12 @@ function inscription(c: CanvasRenderingContext2D) {
   c.save();
   c.translate(-0.085, 0);
   c.rotate(-0.086);
-  c.scale(1 / 600, 1 / 600);
+  c.scale(0.76 / 600, 0.76 / 600);
   c.translate(-545, -270);
   let seed = 151;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function cut(path: string, width = 6) {
-    width *= 0.92;
+    width *= 0.84;
     const stroke = new Path2D(path);
     for (let i = 0; i < 6; i++) {
       c.save();
@@ -155,16 +155,24 @@ function inscription(c: CanvasRenderingContext2D) {
         0,
         0,
       );
-      c.lineWidth = width * [1.45, 0.91, 0.58, 0.31, 0.19, 0.12][i];
+      c.lineWidth = width * [1.28, 0.88, 0.47, 0.26, 0.17, 0.1][i];
       c.strokeStyle = [
-        "#100d09",
-        "#8b735c",
-        "#b39d80",
-        "#c1af92",
-        "#48392c",
-        "#b9a381",
+        "#171410",
+        "#67594a",
+        "#97836d",
+        "#ab9375",
+        "#211c16",
+        "#a7977b",
       ][i];
-      if (i >= 2) c.setLineDash([20 + random() * 76, 4 + random() * 14]);
+      if (i >= 1) {
+        const gap = i === 1 ? 4 : 13;
+        c.setLineDash([
+          18 + random() * 49,
+          random() * gap,
+          6 + random() * 11,
+          2 + random() * gap,
+        ]);
+      }
       c.stroke(stroke);
       c.restore();
     }
