@@ -1,3 +1,4 @@
+import { glassGeometry, bezelGeometry } from "./glass";
 import { evacuationPlan } from "./plan";
 import { powered, unlock } from "./receiver";
 import { rearPanel } from "./back";
@@ -39,6 +40,11 @@ export function mount(el: HTMLDivElement) {
   const showFloorDetails = false;
   const plan = showFloorDetails ? evacuationPlan() : null;
   if (plan) group.add(plan.sheet);
+  const classic = new T.Group(),
+    compact = new T.Group();
+  group.add(classic);
+  let housing = classic;
+  let floorMode = false;
   function mat(color: string, map: T.Texture | null = null, metalness = 0) {
     return new T.MeshStandardMaterial({
       color,
@@ -79,7 +85,7 @@ export function mount(el: HTMLDivElement) {
     const obj = new T.Mesh(geo, m);
     obj.position.set(x, y, z);
     obj.castShadow = obj.receiveShadow = true;
-    group.add(obj);
+    housing.add(obj);
     return obj;
   }
   function box(
@@ -106,13 +112,13 @@ export function mount(el: HTMLDivElement) {
     obj.rotation.x = Math.PI / 2;
     return obj;
   }
-  group.add(stool(), cables());
+  classic.add(stool(), cables());
   for (const a of [-1, 1])
     for (const b of [-1, 1])
       box(0.35, 0.14, 0.37, a * 1.04, 2.79, b * 0.74, black);
   const Y = 4.04;
   const showLace = false;
-  if (showLace) group.add(lace());
+  if (showLace) classic.add(lace());
   const brass = mat("#edbb70", patina, 0.35);
   const ivory = mat("#e1deb5", patina, 0.09);
   const bronze = mat("#5c4728", patina, 0.28);
@@ -149,6 +155,7 @@ export function mount(el: HTMLDivElement) {
     1.185,
   );
   screen.castShadow = false;
+  group.add(gasket, screen);
   const dialX = 1.46;
   box(0.484, 2.18, 0.054, dialX, Y, 1.118, bronze);
   for (const x of [1.23, 1.69]) box(0.023, 2.18, 0.048, x, Y, 1.15, brass);
@@ -200,6 +207,7 @@ export function mount(el: HTMLDivElement) {
   disc(dialX, 3.095, 1.166, 0.082, 0.034, black);
   disc(dialX, 3.095, 1.19, 0.066, 0.038, bronze);
   const button = disc(dialX, 3.095, 1.221, 0.055, 0.05, lamp);
+  housing = group;
   box(0.66, 0.12, 0.45, 0, 5.27, -0.32, black, 0.06);
   const rods = [-1, 1].map((side) => {
     const length = side === 1 ? 1.54 : 1.2;
@@ -244,8 +252,98 @@ export function mount(el: HTMLDivElement) {
     signal(T.MathUtils.clamp((error - 0.055) * 1.65, 0, 1));
   }
   let dragging: T.Object3D | undefined;
+  housing = classic;
   box(3.41, 2.17, 0.18, 0, Y, -1.03, black, 0.09);
-  group.add(rearPanel());
+  classic.add(rearPanel());
+  // The two cabinets share receiver state and aerial.
+  housing = compact;
+  const graphite = mat("#262727", patina, 0.09);
+  const rubber = mat("#101111");
+  const edge = mat("#535557", patina, 0.24);
+  const bodyY = 3.68;
+  const base = 2.04;
+  box(3.24, 3.14, 2.06, 0, bodyY, 0, graphite, 0.31);
+  box(3.19, 3.09, 0.37, 0, bodyY, 0.9, rubber, 0.18);
+  box(3.13, 3.03, 0.32, 0, bodyY, 0.946, graphite, 0.15);
+  const floorGlass = glassGeometry();
+  const bezel = mat("#1d1f22", null, 0.22);
+  bezel.roughness = 0.34;
+  bezel.side = T.DoubleSide;
+  mesh(bezelGeometry(), bezel, 0, Y, 0);
+  box(2.91, 0.58, 0.07, 0, 2.56, 1.096, rubber, 0.035);
+  for (const a of [-1, 1]) {
+    for (const b of [-1, 1])
+      box(0.37, 0.12, 0.4, a * 1.12, base + 0.06, b * 0.69, rubber, 0.045);
+    for (let i = 0; i < 13; i++)
+      box(0.024, 0.56, 0.047, a * 1.613, 4.47, -0.61 + i * 0.081, rubber, 0.01);
+  }
+  const strip = document.createElement("canvas");
+  strip.width = 1450;
+  strip.height = 290;
+  const ctx = strip.getContext("2d")!;
+  ctx.fillStyle = "#252626";
+  ctx.fillRect(0, 0, 1450, 290);
+  for (let i = 0; i < 29; i++)
+    for (let j = 0; j < 17; j++) {
+      ctx.fillStyle = "#070706";
+      ctx.beginPath();
+      ctx.arc(27 + i * 14, 32 + j * 14, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  ctx.fillStyle = "#d1d0bd";
+  ctx.textAlign = "center";
+  ctx.font = "italic bold 40px serif";
+  ctx.fillText("Шум", 528, 144);
+  ctx.font = "16px monospace";
+  ctx.fillText("ТВ–02", 530, 174);
+  const dialPositions = [-0.085, 0.225, 0.535, 0.93, 1.265];
+  ctx.font = "bold 21px monospace";
+  dialPositions.forEach((x, i) =>
+    ctx.fillText(controls[i] ?? "СЕТЬ", 725 + x * 500, 42),
+  );
+  const labelMap = new T.CanvasTexture(strip);
+  labelMap.colorSpace = T.SRGBColorSpace;
+  mesh(
+    new T.PlaneGeometry(2.86, 0.554),
+    mat("#ffffff", labelMap),
+    0,
+    2.56,
+    1.132,
+  );
+  for (let i = 0; i < 4; i++) {
+    const x = dialPositions[i],
+      r = i === 3 ? 0.167 : 0.109;
+    disc(x, 2.52, 1.157, r * 1.1, 0.043, edge);
+    disc(x, 2.52, 1.198, r, 0.07, rubber);
+    disc(x, 2.52, 1.236, r * 0.86, 0.019, graphite);
+    const marker = box(0.014, r * 0.72, 0.01, x, 2.52, 1.25, silver);
+    marker.geometry.translate(0, r * 0.42, 0);
+    needles.push(marker);
+  }
+  disc(dialPositions[4], 2.52, 1.16, 0.098, 0.05, black);
+  const secondButton = disc(dialPositions[4], 2.52, 1.218, 0.066, 0.083, lamp);
+  box(2.92, 2.67, 0.18, 0, bodyY, -1.03, rubber, 0.087);
+  const rear = rearPanel();
+  rear.scale.x = 0.84;
+  rear.position.y = bodyY;
+  const leads = cables();
+  leads.scale.set(0.84, (bodyY - 0.4 - base) / (3.64 + seatLift), 1);
+  leads.position.y = base + seatLift * leads.scale.y;
+  compact.add(rear, leads);
+  const rimLight = new T.PointLight(0xffedcf, 13, 6);
+  rimLight.position.set(-2.6, 5.48, -1.6);
+  compact.add(rimLight);
+  function changeModel() {
+    floorMode = !floorMode;
+    group.remove(floorMode ? classic : compact);
+    group.add(floorMode ? compact : classic);
+    group.position.y = floorMode ? -base : seatLift;
+    gasket.position.x = screen.position.x = floorMode ? 0 : -0.26;
+    screen.geometry = gasket.geometry = floorMode ? floorGlass : geo;
+    if (floorMode) gasket.scale.set(1.019, 1.025, 0.5);
+    else gasket.scale.set(1.049, 1.06, 0.6);
+    return floorMode;
+  }
   const floor = new T.Mesh(
     new T.PlaneGeometry(10, 10),
     parquet(showFloorDetails),
@@ -299,6 +397,12 @@ export function mount(el: HTMLDivElement) {
   function knob(h: T.Intersection | undefined) {
     if (!h) return -1;
     const p = group.worldToLocal(h.point.clone());
+    if (floorMode) {
+      if (p.z < 1.12 || Math.abs(p.y - 2.55) > 0.29) return -1;
+      return dialPositions.findIndex(
+        (x, i) => Math.abs(p.x - x) < (i === 3 ? 0.18 : 0.155),
+      );
+    }
     if (p.z < 1.135 || Math.abs(p.x - dialX) > 0.255) return -1;
     if (Math.abs(p.y - 3.095) < 0.139) return 4;
     return rows.findIndex(
@@ -539,6 +643,7 @@ export function mount(el: HTMLDivElement) {
       innerWidth,
       innerHeight,
       Math.round(center.x * innerWidth),
+      Math.round(center.y * innerHeight),
     ].join(":");
     if (video.dataset.size === sizeKey) return;
     video.dataset.size = sizeKey;
@@ -556,27 +661,33 @@ export function mount(el: HTMLDivElement) {
     prevTime = now;
     current += (zoom - current) * k;
     orbit += (angle - orbit) * k;
-    const far = Math.max(16.45, 8.65 / camera.aspect),
-      near = Math.max(6.42, 1.28 + 7.15 / camera.aspect);
+    const far = floorMode
+        ? Math.max(12.25, 7.85 / camera.aspect)
+        : Math.max(16.45, 8.65 / camera.aspect),
+      near = floorMode
+        ? Math.max(7.98, 1.28 + 6.38 / camera.aspect)
+        : Math.max(6.42, 1.28 + 7.15 / camera.aspect);
     const close = Math.max(0, current);
     const distance =
       current < 0 ? far * (1 - 0.75 * current) : far + (near - far) * current;
-    const y = T.MathUtils.lerp(2.93 + seatLift / 2, Y + seatLift, close);
+    const y = floorMode
+      ? T.MathUtils.lerp(2.07, bodyY - base, close)
+      : T.MathUtils.lerp(2.93 + seatLift / 2, Y + seatLift, close);
     camera.position.set(
       -distance * Math.sin(orbit),
-      y + 2.75 * (1 - close) * Math.max(1, distance / far),
+      y + (floorMode ? 1.28 : 2.75) * (1 - close) * Math.max(1, distance / far),
       distance * Math.cos(orbit),
     );
     camera.lookAt(0, y, 0);
     lamp.color.setHex(powered ? 0xa32a1a : 0x521710);
-    button.position.z = powered ? 1.218 : 1.237;
+    secondButton.position.z = button.position.z = powered ? 1.218 : 1.237;
     if (now - last > 40) {
-      draw(now);
+      draw(now, floorMode);
       last = now;
     }
     el.classList.toggle("close", current > 0.52);
     needles.forEach(
-      (n, i) => (n.rotation.z += (dialAngle(i) - n.rotation.z) * k),
+      (n, i) => (n.rotation.z += (dialAngle(i % 4) - n.rotation.z) * k),
     );
     renderer.render(scene, camera);
     syncClip();
@@ -584,6 +695,7 @@ export function mount(el: HTMLDivElement) {
   return {
     reset,
     focus,
+    changeModel,
     turn: () => {
       angle += Math.PI;
       zoom = 0;

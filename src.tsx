@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { mount } from "./scene";
 import "./style.css";
 function App() {
+  const [floorMode, setFloorMode] = React.useState(false);
   const [silent, setSilent] = React.useState(false);
   const host = useRef<HTMLDivElement>(null),
     scene = useRef<ReturnType<typeof mount>>(null);
@@ -48,6 +49,29 @@ function App() {
                 : "M15 8Q19 12 15 16M18 5Q25 12 18 19"
             }
           />
+        </svg>
+      </button>
+      <button
+        className="model"
+        title={
+          floorMode ? "Телевизор на табуретке" : "Чёрный телевизор на полу"
+        }
+        aria-pressed={floorMode}
+        aria-label="Сменить телевизор"
+        onClick={() => {
+          if (scene.current) setFloorMode(scene.current.changeModel());
+        }}
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M8 2L12 6L16 2M6 21H18" />
+          <rect
+            x={floorMode ? 2 : 4}
+            y="6"
+            width={floorMode ? 20 : 16}
+            height="13"
+            rx="3"
+          />
+          <path d="M9 13H15M13 10L16 13L13 16" />
         </svg>
       </button>
       <footer>

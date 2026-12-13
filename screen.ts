@@ -411,7 +411,7 @@ function about(now: number) {
   });
   c.restore();
 }
-export function draw(now: number) {
+export function draw(now: number, compact = false) {
   const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
   const position = audio.currentTime;
   hits = [];
@@ -528,9 +528,19 @@ export function draw(now: number) {
   const strength = (picture ? [0.05, 0.255, 0.4] : [0.035, 0.12, 0.24])[
     levels[0]
   ];
-  c.globalAlpha = Math.min(0.84, strength + glitch * 0.7 + interference * 0.43);
+  const snow = compact && picture && levels[0] === 2;
+  c.globalAlpha = snow
+    ? 1
+    : Math.min(
+        0.9,
+        strength +
+          glitch * 0.7 +
+          interference * 0.43 +
+          (compact && picture ? 0.065 : 0),
+      );
   c.save();
-  if (picture) c.scale(1.55, 1.55);
+  if (compact && picture) c.scale(2.45, 2.45);
+  else if (picture) c.scale(1.55, 1.55);
   if (!reducedMotion.matches)
     c.translate(-Math.random() * 255, -Math.random() * 255);
   c.fillStyle = c.createPattern(grain, "repeat")!;
@@ -551,9 +561,10 @@ export function draw(now: number) {
       }
     }
   }
+  if (compact) rect(0, 0, 960, 720, snow ? "#80b9e260" : "#74add924");
   const edge = c.createRadialGradient(480, 360, 290, 480, 360, 589);
   edge.addColorStop(0, "#fffbee06");
-  edge.addColorStop(1, "#10110daa");
+  edge.addColorStop(1, compact ? "#080f1888" : "#10110daa");
   c.fillStyle = edge;
   c.fillRect(0, 0, 960, 720);
   const glass = c.createRadialGradient(725, 155, 0, 725, 155, 330);

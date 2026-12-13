@@ -174,3 +174,8 @@ footer {
 .plan button {
   margin: 18px auto 0;
 }
+.model {
+  position: fixed;
+  top: 4vh;
+  right: calc(3vw + 92px);
+}
